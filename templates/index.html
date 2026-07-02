@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Video disponibili</title>
+<style>
+  body {
+    background: #111;
+    color: #eee;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 40px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  a {
+    color: #00ff00;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1b1b1b;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  form.upload-form {
+    margin: 24px 0;
+    padding: 16px;
+    background: #1b1b1b;
+    border-radius: 6px;
+  }
+  input[type="file"] {
+    color: #eee;
+  }
+  button {
+    background: #00ff00;
+    color: #000;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  button.delete-btn {
+    background: #ff4444;
+    color: #fff;
+  }
+  .flash {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .flash.success {
+    background: #143d14;
+    color: #00ff00;
+  }
+  .flash.error {
+    background: #4a1414;
+    color: #ff6666;
+  }
+</style>
+</head>
+<body>
+  <h1>Video disponibili</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form class="upload-form" action="{{ url_for('upload_video') }}" method="post" enctype="multipart/form-data">
+    <input type="file" name="video" accept=".mp4,.webm,.ogg" required>
+    <button type="submit">Carica video</button>
+  </form>
+
+  {% if videos %}
+  <ul>
+    {% for v in videos %}
+    <li>
+      <a href="/{{ v }}/">/{{ v }}/</a>
+      <form action="{{ url_for('delete_video', name=v) }}" method="post"
+            onsubmit="return confirm('Eliminare il video &quot;{{ v }}&quot;?');">
+        <button type="submit" class="delete-btn">Elimina</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nessun video trovato nella cartella montata.</p>
+  {% endif %}
+</body>
+</html>
